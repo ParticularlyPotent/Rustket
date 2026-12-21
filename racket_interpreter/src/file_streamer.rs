@@ -1,4 +1,8 @@
-use std::ffi::OsStr;
+use std::{
+    ffi::OsStr,
+    fs::File,
+    io::{BufReader, Read},
+};
 
 use crate::scheme_streamer::Stream;
 
@@ -21,7 +25,22 @@ impl<'a> FileStreamer<'a> {
 impl<'a> Stream for FileStreamer<'a> {
     fn get_tokens(&mut self) -> Vec<String> {
         // Figure out how to take a scheme file and turn it into a token stream
-        todo!()
+        match File::open(self.path) {
+            Ok(file) => {
+                let mut file_contents = String::new();
+                match BufReader::new(file).read_to_string(&mut file_contents) {
+                    Ok(_) => Self::tokenize(&file_contents),
+                    Err(error) => {
+                        eprintln!("Error when reading file: {}", error);
+                        Vec::new()
+                    }
+                }
+            }
+            Err(error) => {
+                eprintln!("Failed to open file: {}", error);
+                Vec::new()
+            }
+        }
     }
 }
 
@@ -35,5 +54,5 @@ impl<'a> Iterator for FileStreamer<'_> {
 
 #[cfg(test)]
 mod file_streamer_tests {
-    // use super::*;
+    use super::*;
 }
