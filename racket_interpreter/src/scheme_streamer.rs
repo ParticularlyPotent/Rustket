@@ -22,7 +22,7 @@ pub trait Stream {
     fn get_tokens(&mut self) -> Vec<String>;
 
     fn tokenize(raw_stream: &str) -> Vec<String> {
-        todo!();
+        raw_stream
     }
 }
 
@@ -46,7 +46,7 @@ mod scheme_streamer_tests {
     #[test]
     fn tokenizes_spaced_additions() {
         let test_string = "(+ (+ 5 9) (+ 5 9))";
-        let expected_result = vec!["(", "+", "(", "+", "5", "9", ")", "(+", "5", "9", ")", ")"];
+        let expected_result = vec!["(", "+", "(", "+", "5", "9", ")", "(", "+", "5", "9", ")", ")"];
 
         test_all_streams(test_string, expected_result);
     }
@@ -54,7 +54,7 @@ mod scheme_streamer_tests {
     #[test]
     fn tokenizes_unspaced_additions() {
         let test_string = "(+ (+ 5 9)(+ 5 9))";
-        let expected_result = vec!["(", "+", "(", "+", "5", "9", ")", "(+", "5", "9", ")", ")"];
+        let expected_result = vec!["(", "+", "(", "+", "5", "9", ")", "(", "+", "5", "9", ")", ")"];
 
         test_all_streams(test_string, expected_result);
     }
@@ -62,7 +62,7 @@ mod scheme_streamer_tests {
     #[test]
     fn tokenizes_hello() {
         let test_string = "(println 'hello)";
-        let expected_result = vec!["(", "println", "'hello", ")"];
+        let expected_result = vec!["(", "println", "'", "hello", ")"];
 
         test_all_streams(test_string, expected_result);
     }
@@ -77,7 +77,7 @@ mod scheme_streamer_tests {
 
     #[test]
     fn tokenizes_excessive_spaces() {
-        let test_string = "(     +          (            *  2  3)   2              )  ";
+        let test_string = " (     +          (            *  2  3)   2              )  ";
         let expected_result = vec!["(", "+", "(", "*", "2", "3", ")", "2", ")"];
 
         test_all_streams(test_string, expected_result);
@@ -86,7 +86,7 @@ mod scheme_streamer_tests {
     #[test]
     fn tokenizes_let_statement() {
         let test_string = "(let ([x 7]) (+ x x))";
-        let expected_result = vec!["(", "let", "(", "x", "7", "]", ")", "(", "+", "x", "x", ")", ")"];
+        let expected_result = vec!["(", "let", "(", "[", "x", "7", "]", ")", "(", "+", "x", "x", ")", ")"];
 
         test_all_streams(test_string, expected_result);
     }
@@ -118,7 +118,7 @@ mod scheme_streamer_tests {
     #[test]
     fn tokenizes_complex_macro() {
         let test_string = "(define-syntax (bar syntax-object) (syntax-case syntax-object () ((_ a ...) #'(printf \"~a\\n\" (list a ...)))))";
-        let expected_result = vec!["(", "define-syntax", "(", "bar", "syntax-object", ")", "(", "syntax-case", "syntax-object", "(", ")", "(", "(", "_", "a", "...", ")", "#'", "(", "printf", "\"", "\"~a\\n\"", "(", "list", "a", "...", ")", ")", ")", ")", ")"];
+        let expected_result = vec!["(", "define-syntax", "(", "bar", "syntax-object", ")", "(", "syntax-case", "syntax-object", "(", ")", "(", "(", "_", "a", "...", ")", "#'", "(", "printf", "\"~a\\n\"", "(", "list", "a", "...", ")", ")", ")", ")", ")"];
 
         test_all_streams(test_string, expected_result);
     }
@@ -126,7 +126,7 @@ mod scheme_streamer_tests {
     #[test]
     fn tokenizes_huh() {
         let test_string = "(equal? 2 3)";
-        let expected_result = vec!["(", "equal?", "2", "3"];
+        let expected_result = vec!["(", "equal?", "2", "3", ")"];
 
         test_all_streams(test_string, expected_result);
     }
