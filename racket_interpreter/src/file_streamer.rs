@@ -21,9 +21,7 @@ impl<'a> FileStreamer<'a> {
 impl<'a> Stream for FileStreamer<'a> {
     fn get_tokens(&mut self) -> Vec<String> {
         // Figure out how to take a scheme file and turn it into a token stream
-
-        // placeholder for actual tokenization logic
-        self.contents.clone()
+        todo!()
     }
 }
 

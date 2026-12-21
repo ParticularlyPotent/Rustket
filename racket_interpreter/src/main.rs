@@ -10,7 +10,7 @@ use racket_interpreter::scheme_streamer::{Stream, StreamType};
 use racket_interpreter::syntax_tree::SyntaxTree;
 
 fn main() -> ExitCode {
-    println!("Welcome to the CPTS 355 Rustket Interpreter!");
+    println!("Rustket 0.1.0");
     // Skip argv[0] (command name)
     // args_os handles file paths better than args
     let mut args = env::args_os().skip(1);
