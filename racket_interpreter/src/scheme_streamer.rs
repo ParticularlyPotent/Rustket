@@ -30,7 +30,10 @@ pub trait Stream {
 
         while let Some(character) = characters.next() {
             match character {
+                // Anything that should be separated immediately
                 '(' | '[' | ')' | ']' | '\'' => token_stream.push(character.to_string()),
+
+                // Needs to be enclosed and included
                 '"' => {
                     let mut string_token = character.to_string();
                     while let Some(string_character) = characters.next() {
@@ -41,15 +44,23 @@ pub trait Stream {
                     }
                     token_stream.push(string_token);
                 }
+
+                // Whitespace
                 ' ' | '\n' | '\t' => (),
+
+                // Any other atoms
                 _ => {
                     let mut total_atom = character.to_string();
                     while let Some(atom_character) = characters.peek() {
                         match atom_character {
+                            // "How do we know that's the end of the atom?"
                             ' ' | '\t' | '\n' => break,
                             '(' | '[' | ')' | ']' => {
                                 break;
                             }
+
+                            // We already checked that Some() atom exists.
+                            // Therefore this unwrap() is infalliable.
                             _ => total_atom.push(characters.next().unwrap()),
                         }
                     }
