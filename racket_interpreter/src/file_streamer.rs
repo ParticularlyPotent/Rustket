@@ -23,7 +23,7 @@ impl<'a> FileStreamer<'a> {
 }
 
 impl<'a> Stream for FileStreamer<'a> {
-    fn get_tokens(&mut self) -> Vec<String> {
+    fn get_tokens(&self) -> Vec<String> {
         // Figure out how to take a scheme file and turn it into a token stream
         match File::open(self.path) {
             Ok(file) => {
@@ -55,4 +55,47 @@ impl<'a> Iterator for FileStreamer<'_> {
 #[cfg(test)]
 mod file_streamer_tests {
     use super::*;
+
+    #[test]
+    fn basic_addition_test() {
+        let streamer = FileStreamer::new(&OsStr::new("tests/basic_addition_test"));
+        let tokens = streamer.get_tokens();
+
+        assert_eq!(tokens, vec!["(", "+", "3", "2", ")"]);
+    }
+
+    #[test]
+    fn basic_multiline_problem_test() {
+        let streamer = FileStreamer::new(&OsStr::new("tests/basic_multiline_problem_test"));
+        let tokens = streamer.get_tokens();
+
+        assert_eq!(tokens, vec!["(", "+", "2", "(", "*", "2", "3", ")", ")"]);
+    }
+
+    #[test]
+    fn excessive_whitespace_test() {
+        let streamer = FileStreamer::new(&OsStr::new("tests/excessive_whitespace_test"));
+        let tokens = streamer.get_tokens();
+
+        assert_eq!(tokens, vec!["(", "equal?", "2", "2", ")"]);
+    }
+
+    #[test]
+    fn multi_problem_test() {
+        let streamer = FileStreamer::new(&OsStr::new("tests/multi_problem_test"));
+        let tokens = streamer.get_tokens();
+
+        assert_eq!(
+            tokens,
+            vec!["(", "+", "3", "2", ")", "(", "+", "2", "3", ")"]
+        );
+    }
+
+    #[test]
+    fn empty_test() {
+        let streamer = FileStreamer::new(&OsStr::new("tests/empty"));
+        let tokens = streamer.get_tokens();
+
+        assert_eq!(tokens, Vec::<String>::new());
+    }
 }
