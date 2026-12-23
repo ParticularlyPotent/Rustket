@@ -9,7 +9,6 @@ pub struct ReplStreamer {
 
 impl ReplStreamer {
     pub fn new() -> Self {
-        // Stub code, implement reading and getting tokens (string) into a collection (vec).
         Self {
             contents: Vec::new(),
         }
@@ -17,10 +16,11 @@ impl ReplStreamer {
 }
 
 impl Stream for ReplStreamer {
-    fn get_tokens(&mut self) -> &Vec<String> {
-        // Figure out how to take a file's text and make a token stream out of it.
-        // io::stdin().read_line(buf)
-        todo!();
+    fn get_tokens(&mut self) -> &mut Vec<String> {
+        let mut user_input = String::new();
+        io::stdin().read_line(&mut user_input).unwrap();
+        self.contents = Self::tokenize(&user_input);
+        &mut self.contents
     }
 }
 

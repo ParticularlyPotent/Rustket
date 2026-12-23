@@ -22,7 +22,7 @@ impl<'a> FileStreamer<'a> {
 }
 
 impl<'a> Stream for FileStreamer<'a> {
-    fn get_tokens(&mut self) -> &Vec<String> {
+    fn get_tokens(&mut self) -> &mut Vec<String> {
         // Figure out how to take a scheme file and turn it into a token stream
         match File::open(self.path) {
             Ok(file) => {
@@ -30,19 +30,19 @@ impl<'a> Stream for FileStreamer<'a> {
                 match BufReader::new(file).read_to_string(&mut file_contents) {
                     Ok(_) => {
                         self.contents = Self::tokenize(&file_contents);
-                        &self.contents
+                        &mut self.contents
                     }
                     Err(error) => {
                         eprintln!("Error when reading file: {}", error);
                         self.contents = Vec::new();
-                        &self.contents
+                        &mut self.contents
                     }
                 }
             }
             Err(error) => {
                 eprintln!("Failed to open file: {}", error);
                 self.contents = Vec::new();
-                &self.contents
+                &mut self.contents
             }
         }
     }

@@ -21,6 +21,8 @@ fn main() -> ExitCode {
             start_repl();
             ExitCode::SUCCESS
         }
+
+        // One argument, treat as a file path
         (Some(file_path), None) => {
             let mut file_streamer = FileStreamer::new(&file_path);
             let tree = SyntaxTree::new(file_streamer.get_tokens().clone());

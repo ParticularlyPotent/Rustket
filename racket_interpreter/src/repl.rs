@@ -2,89 +2,67 @@ use std::io;
 use std::io::Write;
 
 use crate::evaluator::Evaluator;
+use crate::repl_streamer::ReplStreamer;
+use crate::scheme_streamer::Stream;
 use crate::syntax_tree::SyntaxTree;
+use crate::{CLOSING_SYMBOLS, OPENING_SYMBOLS};
 
 /// Start the user interface (repl) that will prompt the user to begin coding.
 pub fn start_repl() {
-    // Create the CLI that will be used to make a scheme repl.
-    let mut input = String::new();
-    let mut tokens: Vec<String>;
+    let mut user_input = String::new();
+    let command_prompt = String::from("Rustket> ");
+    let missing_parens_prompt = "... ";
+    let mut streamer = ReplStreamer::new();
     let mut evaluator = Evaluator::new();
 
     loop {
-        input.clear();
+        user_input.clear();
 
-        print!("Rustket> ");
+        print!("{}", command_prompt);
         io::stdout().flush().unwrap();
-        io::stdin().read_line(&mut input).unwrap();
 
-        let mut open_count = 0;
-        let mut close_count = 0;
-        let mut app_input = String::new();
+        let token_stream = streamer.get_tokens();
 
-        for ch in input.chars() {
-            if ch == '(' {
-                open_count += 1;
-            }
-            if ch == ')' {
-                close_count += 1;
-            }
-        }
-        while open_count != close_count {
-            print!("...\t");
+        while check_matching_parentheses(token_stream) > 0 {
+            print!("{}", missing_parens_prompt);
             io::stdout().flush().unwrap();
-            io::stdin().read_line(&mut app_input).unwrap();
-            input.push_str(&app_input);
+            io::stdin().read_line(&mut user_input).unwrap();
 
-            open_count = 0;
-            close_count = 0;
-            for ch in input.chars() {
-                if ch == '(' {
-                    open_count += 1;
-                }
-                if ch == ')' {
-                    close_count += 1;
-                }
-            }
-            app_input.clear();
+            let mut new_tokens = ReplStreamer::tokenize(&user_input);
+            token_stream.append(&mut new_tokens);
         }
 
-        tokens = input.split_whitespace().map(str::to_owned).collect();
-
-        let mut i = 0;
-        while i < tokens.len() {
-            if tokens[i].starts_with('(') && tokens[i].len() > 1 {
-                let rest = tokens[i].split_off(1);
-                tokens.insert(i + 1, rest);
-            } else {
-                i += 1;
-            }
-        }
-
-        let mut i = 0;
-        while i < tokens.len() {
-            let len = tokens[i].len();
-
-            if tokens[i].ends_with(')') && len > 1 {
-                let closing = tokens[i].split_off(len - 1);
-                tokens.insert(i + 1, closing);
-            } else {
-                i += 1;
-            }
-        }
-
-        match SyntaxTree::new(tokens) {
+        match SyntaxTree::new(token_stream.clone()) {
             Ok(tree) => match evaluator.evaluate(&tree) {
-                Ok(value) => {
-                    if value == "" {
-                        ()
-                    } else {
-                        println!("{value}")
-                    }
+                Ok(result) => {
+                    println!("{}", result);
                 }
-                Err(error) => eprintln!("{error}"),
+                Err(error) => {
+                    eprintln!("{}", error);
+                }
             },
-            Err(error) => eprintln!("{error}"),
+            Err(error) => {
+                eprintln!("{}", error);
+            }
         }
     }
+}
+
+/// Compare the amount of opening parentheses with the number of closing ones.
+/// A perfect match would be 0. Extra opening parentheses is >0 while extra closing ones is <0.
+fn check_matching_parentheses(token_stream: &Vec<String>) -> i32 {
+    let mut opening_symbol_count = 0;
+    let mut closing_symbol_count = 0;
+
+    for token in token_stream.iter() {
+        if token.len() == 1 {
+            if OPENING_SYMBOLS.contains(&token.chars().next().unwrap_or('\0')) {
+                opening_symbol_count += 1;
+            } else if CLOSING_SYMBOLS.contains(&token.chars().next().unwrap_or('\0')) {
+                closing_symbol_count += 1;
+            }
+        }
+    }
+
+    opening_symbol_count - closing_symbol_count
 }

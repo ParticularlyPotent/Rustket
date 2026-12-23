@@ -10,3 +10,6 @@ pub mod syntax_tree;
 type Evaluation = Result<String, String>;
 
 type Function = fn(&[String]) -> Evaluation;
+
+const OPENING_SYMBOLS: [char; 2] = ['(', '['];
+const CLOSING_SYMBOLS: [char; 2] = [')', ']'];
