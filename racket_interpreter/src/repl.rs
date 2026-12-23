@@ -24,11 +24,13 @@ pub fn start_repl() {
         let token_stream = streamer.get_tokens();
 
         while check_matching_parentheses(token_stream) > 0 {
+            user_input.clear();
+
             print!("{}", missing_parens_prompt);
             io::stdout().flush().unwrap();
             io::stdin().read_line(&mut user_input).unwrap();
 
-            let mut new_tokens = ReplStreamer::tokenize(&user_input);
+            let mut new_tokens = ReplStreamer::tokenize(&user_input.trim());
             token_stream.append(&mut new_tokens);
         }
 
