@@ -11,7 +11,7 @@ pub enum StreamType<'a> {
 
 impl<'a> Stream for StreamType<'a> {
     /// Get a token stream from a type of stream.
-    fn get_tokens(&self) -> Vec<String> {
+    fn get_tokens(&mut self) -> &Vec<String> {
         match self {
             Self::FileStream(file_streamer) => file_streamer.get_tokens(),
             Self::ReplStream(repl_streamer) => repl_streamer.get_tokens(),
@@ -21,7 +21,7 @@ impl<'a> Stream for StreamType<'a> {
 
 /// Contractually ensure that a token stream can be obtained from a simple call.
 pub trait Stream {
-    fn get_tokens(&self) -> Vec<String>;
+    fn get_tokens(&mut self) -> &Vec<String>;
 
     fn tokenize(raw_stream: &str) -> Vec<String> {
         let mut token_stream = vec![];
