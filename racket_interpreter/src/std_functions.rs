@@ -1,5 +1,8 @@
 use crate::{Evaluation, Function};
-use std::collections::HashMap;
+use std::{
+    collections::HashMap,
+    process::{self, ExitCode},
+};
 
 /// Returns a HashMap that maps Racket standard function names to their implementation.
 /// For instance, "+" maps to std_functions::add.
@@ -20,6 +23,7 @@ pub fn get_identifiers() -> HashMap<&'static str, Function> {
     map.insert("min", min);
     map.insert("max", max);
     map.insert("abs", abs);
+    map.insert("exit", exit);
     map
 }
 
@@ -405,6 +409,10 @@ pub fn abs(args: &[String]) -> Evaluation {
         }
     };
     Ok(n.abs().to_string())
+}
+
+pub fn exit(_: &[String]) -> Evaluation {
+    process::exit(0)
 }
 
 #[cfg(test)]
