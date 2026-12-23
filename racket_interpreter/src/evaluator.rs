@@ -145,11 +145,6 @@ impl Evaluator {
                             }
                         };
 
-                        // Make sure there are arguments before calling
-                        if list.len() < 2 {
-                            return Err(format!("Error: no arguments were provided for {}", atom));
-                        }
-
                         // Evaluate arguments
                         let mut args: Vec<String> = Vec::with_capacity(list.len() - 1);
                         for arg in &list[1..] {

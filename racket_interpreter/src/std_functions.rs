@@ -1,8 +1,5 @@
 use crate::{Evaluation, Function};
-use std::{
-    collections::HashMap,
-    process::{self, ExitCode},
-};
+use std::{collections::HashMap, process};
 
 /// Returns a HashMap that maps Racket standard function names to their implementation.
 /// For instance, "+" maps to std_functions::add.
